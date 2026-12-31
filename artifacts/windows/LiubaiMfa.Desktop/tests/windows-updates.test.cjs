@@ -4,7 +4,7 @@ const { mkdtemp, readdir, readFile, rm, writeFile } = require('node:fs/promises'
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { selectWindowsRelease, downloadWindowsUpdate, verifyWindowsUpdate } = require('../dist/main/windows-updates.js');
+const { checkWindowsRelease, selectWindowsRelease, downloadWindowsUpdate, verifyWindowsUpdate } = require('../dist/main/windows-updates.js');
 
 const content = Buffer.from('测试安装包');
 const hash = createHash('sha256').update(content).digest('hex');
@@ -15,6 +15,25 @@ const release = {
 };
 const asset = () => selectWindowsRelease([release], 'stable').download;
 const cdn = 'https://release-assets.githubusercontent.com/test-installer';
+
+test('统一发布按版本匹配 Windows 安装包，追加其他平台附件不重复提示', async () => {
+  const msi = {...release.assets[0], name: 'Liubai-MFA-Windows-1.2.0-x64-unsigned.msi'};
+  const apk = {...msi, name: 'Liubai-MFA-Android-1.2.0.apk'};
+  const shared = {...release, tag_name: 'v1.2.0', assets: [msi]};
+  const request = async () => Response.json([release, shared, {...shared, tag_name: 'v1.3.0', assets: [apk]}]);
+  const found = await checkWindowsRelease('1.0.4', request, 'stable');
+  assert.equal(found.status, 'available');
+  assert.equal(found.version, '1.2.0');
+  assert.equal(found.download.url, 'https://github.com/Southertly/liubai-mfa/releases/download/v1.2.0/' + msi.name);
+  assert.equal(found.download.unsigned, true);
+  shared.assets.unshift(apk);
+  assert.deepEqual(await checkWindowsRelease('1.0.4', request, 'stable'), found);
+  assert.deepEqual(await checkWindowsRelease('1.2.0', request, 'stable'), {status: 'current'});
+  assert.equal(selectWindowsRelease([shared], 'preview'), undefined);
+  for (const changes of [{assets: [apk]}, {draft: true}, {prerelease: true}, {tag_name: 'v1.2.1'}, {tag_name: 'v1.2.0-beta'}]) {
+    assert.equal(selectWindowsRelease([{...shared, ...changes}, release], 'stable').version, '1.0.2');
+  }
+});
 
 test('仅对带有效摘要的正式安装包开放应用内下载', () => {
   assert.equal(asset().sha256, hash);

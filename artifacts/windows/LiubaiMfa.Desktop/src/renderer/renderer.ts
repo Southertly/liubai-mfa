@@ -22,7 +22,7 @@ function wipe():void {
   BackupDialog.reset();
   accounts=[];groupNames=[];newGroupButton.disabled=true;addButton.disabled=true;settingsButton.disabled=true;searchInput.value='';searchInput.disabled=true;
   autoLockSelect.disabled=true;
-  AccountDialog.reset();Ui.show('home');AccountsView.collapsed.clear();document.getElementById('accountCount')!.textContent='';
+  AccountDialog.reset();Ui.show('home');AccountsView.resetGroups();document.getElementById('accountCount')!.textContent='';
   document.getElementById('toast')!.hidden=true;document.getElementById('settingsError')!.textContent='';
 }
 function clear(message:string):void {
@@ -44,7 +44,9 @@ async function showSession(response:Reply,ticket:number):Promise<void> {
   if(response.result.locked){locked();return}
   const result=await mfaCore.accounts();if(ticket!==epoch)return;
   if(!result.ok||!Array.isArray(result.result?.accounts))throw new Error(result.message);
-  accounts=result.result.accounts;groupNames=result.result.groups||[];document.body.dataset.state='connected';newGroupButton.disabled=false;addButton.disabled=false;settingsButton.disabled=false;searchInput.disabled=false;
+  accounts=result.result.accounts;groupNames=result.result.groups||[];
+  if(document.body.dataset.state!=='connected')AccountsView.collapseGroups(groupNames,accounts);
+  document.body.dataset.state='connected';newGroupButton.disabled=false;addButton.disabled=false;settingsButton.disabled=false;searchInput.disabled=false;
   autoLockSelect.disabled=false;
   retryButton.hidden=true;
   statusLabel.textContent=protectionEnabled?'本机加密保存 · 启动保护已开启':'本机加密保存 · 启动保护未开启';render();
@@ -82,14 +84,14 @@ async function mutate(operation:()=>Promise<Reply>,message:string,onError=Accoun
 AccountDialog.save=(fields,id)=>mutate(()=>id?mfaCore.editAccount({...fields,id}):mfaCore.addAccount(fields),id?'账户已更新':'账户已加密保存');
 AccountDialog.remove=id=>mutate(()=>mfaCore.deleteAccount(id),'账户已删除');
 AccountDialog.create=name=>mutate(()=>mfaCore.createGroup(name),'分组已创建');
-AccountDialog.removeGroup=async group=>{const saved=await mutate(()=>mfaCore.deleteGroup(group),'空分组已删除');if(saved)AccountsView.collapsed.delete(group);return saved;};
+AccountDialog.removeGroup=async group=>{const saved=await mutate(()=>mfaCore.deleteGroup(group),'空分组已删除');if(saved)AccountsView.updateCollapsedGroup(group);return saved;};
 newGroupButton.onclick=AccountDialog.createGroup;
 async function moveAccount(id:string,group:string):Promise<boolean> {
   const saved=await mutate(()=>mfaCore.moveAccount(id,group),`已移到“${group||'未分组'}”`,toast);
-  if(saved){AccountsView.collapsed.delete(group);render();Array.from(document.querySelectorAll<HTMLElement>('.group-head')).find(header=>header.dataset.group===group)?.scrollIntoView({block:'nearest'});}
+  if(saved){AccountsView.updateCollapsedGroup(group);render();Array.from(document.querySelectorAll<HTMLElement>('.group-head')).find(header=>header.dataset.group===group)?.scrollIntoView({block:'nearest'});}
   return saved;
 }
-AccountDialog.rename=async(group,name)=>{const saved=await mutate(()=>mfaCore.renameGroup(group,name),'分组名称已更新');if(saved&&AccountsView.collapsed.delete(group)){AccountsView.collapsed.add(name);render();}return saved;};
+AccountDialog.rename=async(group,name)=>{const saved=await mutate(()=>mfaCore.renameGroup(group,name),'分组名称已更新');if(saved){AccountsView.updateCollapsedGroup(group,name);render();}return saved;};
 AccountDialog.readQr=async source=>{
   if(working||document.body.dataset.state!=='connected')return {ok:false,message:'正在处理其他操作，请稍后重试。'};
   working=true;const ticket=epoch;
@@ -104,7 +106,7 @@ async function copy(account:AccountDto):Promise<void> {
   try{const result=await mfaCore.copyCode(account.id);if(ticket===epoch)toast(result.ok&&result.result?.copied?'已复制，30 秒后自动清理':'复制失败，请重试。')}
   catch{if(ticket===epoch)toast('复制失败，请重试。')}finally{working=false}
 }
-searchInput.addEventListener('input',()=>{if(document.body.dataset.state==='connected')render()});
+searchInput.addEventListener('input',()=>{AccountsView.resetSearch();if(document.body.dataset.state==='connected')render()});
 addButton.onclick=()=>AccountDialog.open();retryButton.onclick=()=>void connect();
 settingsButton.onclick=()=>{Ui.show('settings');document.querySelector('#settingsDialog .scroll')!.scrollTop=0;document.getElementById('closeSettings')!.focus();};
 BackupDialog.run=async operation=>{

@@ -66,7 +66,19 @@ namespace AccountsView {
     return icon;
   }
 
-  export const collapsed = new Set<string>();
+  const collapsed = new Set<string>();
+  const searchCollapsed = new Set<string>();
+  export function resetGroups():void {collapsed.clear();searchCollapsed.clear();}
+  export function resetSearch():void {searchCollapsed.clear();}
+  export function collapseGroups(names:string[],accounts:AccountDto[]):void {
+    for(const group of names)if(group)collapsed.add(group);
+    for(const account of accounts)if(account.group)collapsed.add(account.group);
+  }
+  export function updateCollapsedGroup(group:string,newName?:string):void {
+    for(const set of [collapsed,searchCollapsed]){
+      if(set.delete(group)&&newName)set.add(newName);
+    }
+  }
   type Actions = {copy:(account:AccountDto)=>void;edit:(account:AccountDto)=>void;remove:(account:AccountDto)=>void;renameGroup:(group:string,count:number)=>void;deleteGroup:(group:string)=>void;move:(id:string,group:string)=>Promise<boolean>;canMove:()=>boolean;add:()=>void;clearSearch:()=>void};
   export function folderTone(group:string):string {
     if(!group)return 'neutral';
@@ -110,6 +122,7 @@ namespace AccountsView {
     if(drag)return;
     const container=document.getElementById('accounts')!;
     const search=query.trim().toLocaleLowerCase();
+    const folded=search?searchCollapsed:collapsed;
     const matches=accounts.filter(a=>[a.issuer,a.account,a.group].some(text=>text.toLocaleLowerCase().includes(search)));
     const known=[...new Set([...names,...accounts.map(account=>account.group)].filter(name=>name.length>0))];
     if(!accounts.length&&!known.length){empty('添加你的第一个账户','输入服务提供的密钥，账户仅在本机加密保存。',actions.add);return}
@@ -123,11 +136,21 @@ namespace AccountsView {
     const fragment=document.createDocumentFragment();
     for(const [name,items] of groups){
       const section=node('section','section');
-      const toggle=node('button','group-toggle');const expanded=!!search||!collapsed.has(name);
-      toggle.setAttribute('aria-expanded',String(expanded));
-      const rows=node('div','rows');rows.hidden=!expanded;
-      toggle.onclick=()=>{if(collapsed.has(name))collapsed.delete(name);else collapsed.add(name);if(!search)render(accounts,query,actions,names)};
-      for(const account of items)rows.append(card(account,actions,totals));
+      const toggle=node('button','group-toggle');
+      const rows=node('div','rows');
+      const setExpanded=(expanded:boolean)=>{
+        toggle.setAttribute('aria-expanded',String(expanded));
+        rows.hidden=!expanded;
+        rows.replaceChildren();
+        if(expanded)for(const account of items)rows.append(card(account,actions,totals));
+      };
+      setExpanded(!folded.has(name));
+      toggle.onclick=()=>{
+        const expand=!!rows.hidden;
+        if(expand)folded.delete(name);else folded.add(name);
+        setExpanded(expand);
+        if(expand)tick();
+      };
       const header=folderHeader(name,totals.get(name)!,actions,toggle);
       section.append(header,rows);fragment.append(section);
     }
@@ -138,7 +161,8 @@ namespace AccountsView {
     header.dataset.folderTone=folderTone(group);
     const folder=Ui.icon('folder');folder.classList.add('folder-icon');
     const key=Ui.icon('key');key.classList.add('group-key');
-    toggle.append(folder,node('span','group-name',group||'未分组'),node('span','group-count',String(count)),key);
+    const chevron=Ui.icon('chevron');chevron.classList.add('group-chevron');
+    toggle.append(folder,node('span','group-name',group||'未分组'),chevron,node('span','group-count',String(count)),key);
     if(!toggle.hasAttribute('aria-expanded'))toggle.setAttribute('aria-expanded','false');
     header.append(toggle);
     if(group){const rename=node('button','group-rename','重命名');rename.dataset.group=group;rename.setAttribute('aria-label',`重命名分组 ${group}`);rename.onclick=()=>actions.renameGroup(group,count);header.append(rename);}
@@ -178,13 +202,18 @@ namespace AccountsView {
     const icon = serviceIcon(account.issuer, account.color);
     const detail=node('div','account-detail');const issuer=node('div','issuer',account.issuer);issuer.title=account.issuer;
     const name=node('div','account-name',account.account);name.title=account.account;
-    const code=node('button','code',account.code.replace(/(\d{3})(\d{3})/,'$1 $2'));code.setAttribute('aria-label',`复制 ${account.issuer} 的验证码`);code.onclick=()=>actions.copy(account);
+    const code=node('button','code',account.code.replace(/(\d{3})(\d{3})/,'$1 $2'));code.setAttribute('aria-label',`复制 ${account.issuer} 的验证码`);
     detail.append(issuer,name,code);
     const controls=node('div','row-actions');const countdown=node('div','countdown');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 40 40');svg.setAttribute('aria-hidden','true');
     for(const cls of ['ring-track','ring-progress']){const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');circle.setAttribute('cx','20');circle.setAttribute('cy','20');circle.setAttribute('r','16');circle.setAttribute('class',cls);svg.append(circle)}
     countdown.append(svg,node('span','seconds'));
-    const copy=node('button','copy-button');copy.setAttribute('aria-label',`复制 ${account.issuer} 的验证码`);copy.append(Ui.icon('copy'),node('span','copy-label','复制'));copy.onclick=()=>actions.copy(account);
+    const copy=node('button','copy-button');copy.setAttribute('aria-label',`复制 ${account.issuer} 的验证码`);copy.append(Ui.icon('copy'),node('span','copy-label','复制'));
+    card.onclick=event=>{
+      if(drag||copy.disabled||Date.now()>=account.expiresAt)return;
+      if((event.target as Element).closest('.drag-grip,.menu-wrap'))return;
+      actions.copy(account);
+    };
     const wrap=node('div','menu-wrap');const more=node('button','more');more.append(Ui.icon('more'));more.setAttribute('aria-label',`${account.issuer} 的更多操作`);more.setAttribute('aria-expanded','false');
     const menu=node('div','account-menu');menu.hidden=true;const edit=node('button','','编辑账户');edit.onclick=()=>{menu.hidden=true;actions.edit(account)};
     const remove=node('button','danger','删除账户');remove.onclick=()=>{menu.hidden=true;actions.remove(account)};menu.append(edit,remove);

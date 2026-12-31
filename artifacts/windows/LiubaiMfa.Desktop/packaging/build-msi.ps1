@@ -45,7 +45,7 @@ try {
 
     $destination = Join-Path $windows 'AppPackages\Desktop'
     New-Item -ItemType Directory -Path $destination -Force | Out-Null
-    $packagePath = Join-Path $destination "LiubaiMfa-$Version-x64$suffix.msi"
+    $packagePath = Join-Path $destination "Liubai-MFA-Windows-$Version-x64$suffix.msi"
     Move-Item -LiteralPath $package -Destination $packagePath -Force
     Get-Item -LiteralPath $packagePath
 } finally {
