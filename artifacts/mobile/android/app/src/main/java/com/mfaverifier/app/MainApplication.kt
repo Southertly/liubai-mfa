@@ -25,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               add(QrTransferCryptoPackage())
               add(SensitiveClipboardPackage())
+              add(AndroidUpdatePackage())
             }
 
           override fun getJSMainModuleName(): String = ".expo/.virtual-metro-entry"

@@ -22,6 +22,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Account, useAccounts } from "@/context/AccountsContext";
+import { AndroidUpdates } from "@/components/AndroidUpdates";
 import { PageHeader } from "@/components/PageHeader";
 import { SensitiveAuthGate } from "@/components/SensitiveAuthGate";
 import { useLock } from "@/context/LockContext";
@@ -208,7 +209,7 @@ export default function BackupScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <PageHeader title="备份与恢复" />
+      <PageHeader title={Platform.OS === "android" ? "设置" : "备份与恢复"} />
 
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: bottomPad + 32 }]}
@@ -265,6 +266,8 @@ export default function BackupScreen() {
             })}
           </View>
         </View>
+
+        {Platform.OS === "android" && <AndroidUpdates />}
 
         {/* ── System authentication ── */}
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>

@@ -6,33 +6,31 @@
 
 ## 平台状态
 
+Android 和 HarmonyOS NEXT 1.2.0 使用与 Windows 一致的 16 类离线服务图标，详见[移动端验证记录](docs/mobile-1.2.0-verification.md)。
+
 | 平台           | 实现                                      | 分发状态                                   | 验证边界                                                                            |
 | -------------- | ----------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Android        | Expo SDK 54 / React Native + 原生安全模块 | `v1.1.1` APK 已发布 | 1.1.1 签名及模拟器覆盖升级通过；移动端 pnpm 类型检查及安全回归通过；真机验收待确认 |
-| HarmonyOS NEXT | ArkTS / ArkUI 原生客户端                  | `1.1.2` 已于 2026-11-14 在华为应用市场正式上架 | 用户已确认从 `1.1.0` 测试版覆盖更新，原有账户保留且验证码正常；其他流程按对应设备验证 |
+| Android        | Expo SDK 54 / React Native + 原生安全模块 | [1.2.0 正式签名 APK](https://github.com/Southertly/liubai-mfa/releases/download/v1.2.0/Liubai-MFA-Android-1.2.0.apk) | 已通过模拟器覆盖升级、应用内更新测试和安全回归，真机验收待确认 |
+| HarmonyOS NEXT | ArkTS / ArkUI 原生客户端                  | 华为应用市场，版本以商店为准 | 1.2.0 发布构建、HAP 验签及模拟器图标抽查通过，真机升级待验证 |
 | Windows 11 x64 | Electron / C# / .NET 8                    | [Windows 1.2.0 MSI](https://github.com/Southertly/liubai-mfa/releases/tag/v1.2.0) | 可选择安装目录，MSI 未签名 |
 
 源码、构建成功和历史测试不能单独证明应用市场已上架或当前设备已完成验收。运行状态以对应平台的最新产物和真实设备结果为准。
 
 ## 下载
 
-从 [v1.2.0](https://github.com/Southertly/liubai-mfa/releases/tag/v1.2.0) 起，同版本的客户端共用一个发布页，按平台分批上线。Windows 已先行发布。其他平台在该页提供对应下载前，请使用下面列出的正式版。
+从 [v1.2.0](https://github.com/Southertly/liubai-mfa/releases/tag/v1.2.0) 起，同版本的客户端共用一个发布页，按平台分批上线。该页面提供 Windows 和 Android 安装包。鸿蒙版通过华为应用市场分发。
 
-Android 当前可下载的文件如下。
+- [Android 1.2.0 正式签名 APK](https://github.com/Southertly/liubai-mfa/releases/download/v1.2.0/Liubai-MFA-Android-1.2.0.apk)
+- [Android 1.2.0 SHA-256 校验文件](https://github.com/Southertly/liubai-mfa/releases/download/v1.2.0/SHA256SUMS-Android-1.2.0.txt)
 
-- `Liubai-MFA-Android-1.1.1.apk`
-- `SHA256SUMS.txt`
-
-Android `1.1.1` 的正式签名 APK 和校验文件见 [GitHub Release](https://github.com/Southertly/liubai-mfa/releases/tag/v1.1.1)。界面对齐范围、模拟器结果和未验证项见 [验证记录](docs/android-1.1.1-ui-verification.md)。
-
-鸿蒙用户可在华为应用市场搜索「留白 MFA」获取正式版 `1.1.2`。已有测试版的用户可通过应用市场的「更新」入口覆盖升级，保留现有账户。
+鸿蒙用户请在华为应用市场搜索「留白 MFA」。已有用户请通过「更新」入口覆盖升级，保留现有账户。
 
 Windows 11 x64 用户可以下载 `Liubai-MFA-Windows-1.2.0-x64-unsigned.msi` 和 `SHA256SUMS-Windows-1.2.0.txt`。安装包未签名，可自选安装目录。[Windows 1.2.0 发布页](https://github.com/Southertly/liubai-mfa/releases/tag/v1.2.0)
 
 Android 下载后可校验完整性：
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS-Android-1.2.0.txt
 ```
 
 ## 主要功能
@@ -58,7 +56,9 @@ Android 正式包名为 `com.mfaverifier.app`，最低支持 Android 7.0（API 2
 
 同包名且使用同一正式签名的后续版本可以覆盖升级，升级时不要卸载旧应用或清除数据。早期 `1.0.0` 内部测试包使用 Android Debug 签名，不能直接覆盖为正式版；迁移前必须先导出加密备份，并单独保存恢复密钥。
 
-发布前可检查两个 APK 是否满足覆盖升级条件：
+从 1.2.0 起，在「设置 → 关于」点「检查更新」，可从 GitHub 下载安卓正式版，校验后由系统确认安装。应用不会自动检查更新。1.1.1 及更早版本首次升级需手动获取 APK。
+
+下面的脚本会检查两个 APK 的签名和版本号，随后在 adb 选中的设备上覆盖安装并启动新版。请先确认目标是测试设备。
 
 ```bash
 artifacts/mobile/scripts/verify-android-upgrade.sh <旧版.apk> <新版.apk>
