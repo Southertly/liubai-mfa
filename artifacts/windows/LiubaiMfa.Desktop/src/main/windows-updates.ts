@@ -6,8 +6,13 @@ import path from 'node:path';
 const repository = 'Southertly/liubai-mfa';
 const installerLimit = 512 * 1024 * 1024;
 const releaseChannels = {
-  preview: {tagPrefix: 'windows-preview-v', packagePrefix: 'LiubaiMfa-Preview', extension: 'msix', versionParts: 4},
-  stable: {tagPrefix: 'windows-v', packagePrefix: 'LiubaiMfa', extension: 'msi', versionParts: 3},
+  preview: {extension: 'msix', versionParts: 4, formats: [
+    {tagPrefix: 'windows-preview-v', packagePrefix: 'LiubaiMfa-Preview'},
+  ]},
+  stable: {extension: 'msi', versionParts: 3, formats: [
+    {tagPrefix: 'v', packagePrefix: 'Liubai-MFA-Windows'},
+    {tagPrefix: 'windows-v', packagePrefix: 'LiubaiMfa'},
+  ]},
 } as const;
 type ReleaseChannel = keyof typeof releaseChannels;
 const buildVersion = /^(?:0|[1-9]\d{0,4})(?:\.(?:0|[1-9]\d{0,4})){2,3}$/;
@@ -43,16 +48,17 @@ function compareVersions(first: string, second: string): number {
 }
 
 export function selectWindowsRelease(releases: readonly unknown[], channel: ReleaseChannel = 'preview'): WindowsRelease | undefined {
-  const {tagPrefix, packagePrefix, extension, versionParts} = releaseChannels[channel];
+  const {formats, extension, versionParts} = releaseChannels[channel];
   let latest: WindowsRelease | undefined;
   for (const release of releases) {
     if (!isRecord(release) || release.draft !== false || typeof release.tag_name !== 'string') continue;
     if (channel === 'stable' && release.prerelease !== false) continue;
     const tag = release.tag_name;
-    if (!tag.startsWith(tagPrefix)) continue;
-    const version = tag.slice(tagPrefix.length);
+    const format = formats.find(({tagPrefix}) => tag.startsWith(tagPrefix));
+    if (!format) continue;
+    const version = tag.slice(format.tagPrefix.length);
     if (!isVersion(version) || version.split('.').length !== versionParts) continue;
-    const filename = `${packagePrefix}-${version}-x64`;
+    const filename = `${format.packagePrefix}-${version}-x64`;
     const filenames = [`${filename}.${extension}`];
     if (channel === 'stable') filenames.push(`${filename}-unsigned.${extension}`);
     if (!Array.isArray(release.assets)) continue;

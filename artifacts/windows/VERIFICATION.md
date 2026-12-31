@@ -1,5 +1,11 @@
 # Windows 版本验证记录
 
+## Electron 正式版 1.2.0
+
+通过 8 项更新与安装测试、5 项核心回归。统一标签测试覆盖多个平台分批上传、仅有 Android 附件、版本不匹配、草稿、预发布和旧标签兼容。
+
+在桌面端目录构建后运行 `node --test tests/*.test.cjs` 和 `npx --no-install electron tests/accounts-view.electron.cjs`。Electron 界面回归使用模拟核心，验证启动和解锁后的折叠状态、搜索、浅色与深色悬停、点击空白处复制、菜单、拖动和过期状态，不写系统剪贴板。
+
 ## Electron 正式版 1.0.4
 
 用独立产品标识、包含中文和空格的 MSI 文件路径与安装目录，确认修正后的参数可由 Windows 安装程序用于覆盖升级。启动阶段退出码和更新下载回归均通过。[Windows 1.0.4 发布页](https://github.com/Southertly/liubai-mfa/releases/tag/windows-v1.0.4)

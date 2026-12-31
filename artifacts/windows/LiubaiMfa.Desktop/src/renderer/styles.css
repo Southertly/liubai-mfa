@@ -89,6 +89,8 @@ select{cursor:pointer;background:var(--surface);font-size:12px;max-width:140px;p
 .group-toggle{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;min-height:48px;padding:5px 10px;font-size:15px;color:var(--text);border:0;background:transparent;border-radius:11px}
 .group-toggle:hover:not(:disabled),.group-rename:hover:not(:disabled){background:color-mix(in srgb,var(--text) 5%,transparent)}
 .group-toggle .folder-icon{width:32px;height:32px;fill:var(--folder-ink);stroke:none}
+.group-toggle .group-chevron{width:16px;height:16px;color:var(--muted);margin-left:-6px}
+.group-toggle[aria-expanded="true"] .group-chevron{transform:rotate(90deg)}
 .group-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .group-toggle .group-count{font-size:14px;font-weight:400;margin-left:auto;padding-left:8px;color:var(--muted);background:transparent}
 .group-toggle .group-key{width:24px;height:24px;color:var(--muted);opacity:.72}
@@ -98,7 +100,13 @@ select{cursor:pointer;background:var(--surface);font-size:12px;max-width:140px;p
 .group-head.drop-target{outline-color:var(--accent);background:color-mix(in srgb,var(--folder-fill) 82%,var(--accent))}
 .drag-grip{color:var(--muted);opacity:.48;cursor:grab;flex-shrink:0;margin-left:-8px;margin-right:-7px}
 .drag-grip .icon{width:16px;height:22px;stroke-width:3;stroke-linecap:round}
-.account-card[draggable="true"]{cursor:grab}
+.account-card:has(.copy-button:enabled){cursor:pointer}
+.account-card:hover:not(:has(.drag-grip:hover,.menu-wrap:hover,.copy-button:disabled)):not(.dragging){
+  border-color:var(--accent);
+  background:linear-gradient(100deg,var(--tint),var(--accent-soft) 65%);
+  & .copy-button{background:var(--primary);border-color:var(--primary);color:#fff}
+}
+.drag-grip:hover{opacity:1}
 .account-card.dragging{opacity:.5}
 body.dragging-account,body.dragging-account .account-card{cursor:grabbing}
 .drag-preview{position:fixed;left:-1000px;top:0;padding:10px 18px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:13px;pointer-events:none}
