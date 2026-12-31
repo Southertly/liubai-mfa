@@ -1,3 +1,4 @@
+import { serviceBrand, brandImage } from '../utils/ServiceBrand';
 import { abilityAccessCtrl, common, ConfigurationConstant, Permissions } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
 import { preferences, uniformTypeDescriptor } from '@kit.ArkData';
@@ -66,9 +67,6 @@ interface QrImportResult {
 }
 
 const QR_TRANSFER_LOG_DOMAIN = 0x0000;
-
-// Google Identity 官方 80x80 中性圆形品牌图标（PNG @2x）。
-const GOOGLE_ICON_DATA_URI: string = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAADTlJREFUeAHtXW2MXFUZfs69d2Z2Z2e/aJdCK3SLYiKFtP1hBArY6i9Dk34o+INEICExNWpt/AJDLDVKQgIB9AdKNEUNCWBD27QYjdKuP6BYf1AFrISvgS0UWtr9mtnZ+bj3+Lzn3pnOTvdrZu+ddnd5yOGc+9E79z593vc95z3n3iqcR2itu0ZGRtax7lVKreKuXmnLMW731pw+yGNp7h9kO832vy3LOppKpY4G+84LFJoIISyTyaxmc6PneZsmIKnR6wqJR9nc19HRsRdNRFMIDFR2O5ubWLoQLUSNe0no79vb2/sQMSIjMFDbNtbfQ/SkTYY0y06q8glEhNAJvECIq4X4zEc7OzsfQcgIlcDh4WEx0YdZenFhIo2QFRkKgblcrrdYLO5icx3mBvbGYrHtra2tacwSFmYJMVeS9zLmDnmCTXLPtJg7MEs0rMDA1+0IfN2cBaP1I4zW29EgGiJQTLZUKu0heasxDyD9yHg8vrkRk66bwMDfHcKFGygaRZp+cX29JNZF4Dwmr4y6SZwxgQuAvDLqInFGBC4g8sqYMYkz6sZIwMDCIU/QWygU9gwMDEw7kpqWQCYCHp4v0bYesHuz2nGcHdOeN9XBoKO5CwsYFM/2qcbQkxIY+D0ZYVwoCYHzhUH6wzWT+cNJTZjkSVJgoZMn6ArG+RNiQgID092ET1DGuiDTdA4mNGGe/A6aHHXt116B9dprsNJvw0nz57NZKBaBbmuDvngJdLIN7sprWK5mWYkmI+267pru7u5x8y/nECjZFc5XhJ54nAjq1Ek4fc8jdmB/hazqG2MkFCcujWCv5R9RNvSSpYbI/Fc3Q/csQjPAe9nJgHIfau5zHJqhPjWaRfyPj8M5dBDweAs6uA0NnyySZvYEbVMrIU+KwyrG7Th32YbM4o3XIb/l5mYQOUgVrqhW4TgCm9FtiR18FvFnn+SP5dhDJyGuFZBYvqMqAlG1D0IWibOFuBa2hUj58x6PefAWd6GwZQOKX7wBUaJWhbUERqq+xL5fIf73PdB5klGkGbIYEkmg0sqIzb8rdfbGzE6eQ7Upu4U8C4EJsw3P5fEiS4ltFu2icMsW5G+5BRFikFMC3eWNShSWqUdERJ7KjyD5xFbEDj8F7fChTaFybO0X4/AQmKpPna6wKVbq+z7tlf0h/7ybJ2ljQaGaNbd1wfjUWn8aMroCrgycciOYt40Eyd13wTrxFnSCqhGmxOrE73lB21ZGRDBH/cChyv5PTnVJmCGRJ3sF3x9q11eeqV05C15PD0bv+5mJ2lEi4KpP2tX9wEj6fS3/uh9W5lWgtQjVygdN8KETrGMe3ZiokMWS4ivRV16VZzGK4z6SqEiU8miyrqhOFBiYr6YP7FmM0Z0/ZyC5GE3ApnKiwSgw6CSGPuqI9e9G7N3fUYJOhSAD4Uj76lOekOarUbcmUfrKRtM98XpXVJQkJmmxb2il04g/dwAWuz/BRcxx72Iqb+cvmkWeoIuJBkmw9JVNeCNChpXvR/z4g0Bb0VeZ7Ri9q8DfmTgrxGkLursHxQ23o3jTlye8lhDpd56vRvHmDYj1HUT8T0/BOnnSN9vmkmcga3tY9RlN0Cm+HHbKquWd7yD20TNAgX5vTAoJzLFkWUbj0Fl2SbIJFFesR+Hr95hRRj0QFSZ2/RZjd97VdPICpBmNVyixZdu2BxAirGI/2l5fwy6K8rspedZ5xydx1IFH4rwMyevdgtLN92Kugp3qbkdsubrLEAbiHz9A7xr4PBMk2HBK7MIwUjLiCqeFRZ8D5jB5AgpvnUNbXq1UuGuM7Pxhv9sR9DxMAGHE1SSyxC5ILnYRrGsfbO7ixAggi0EliITq++zci7Dc477qBEobIoU8j+SNcSThXv4N2MlLMdchq2od/m85QoQ9dtgfZumgmyEqDBICLmLIx1qRuGQD5gl6hcCuMH2gXfgv/P5K+ZratDW7K64dg9X9JViJmavvob/ZMjYx11HGreqgoNLy1Nm9WvmJiWBAWDl/SbvGbdeG6+shBJYXdYcF5X6AswOc8pP4owvN1JOV+jzqwXP/a6l0wHXVsLmaCq2CRES1UzWi18EtaLQnhMAcwob4wFBHIFbp+Nk8XuWJ/HyeBCun5dOoB66qGm1OFXXUudtGp8H+IQ6hM+xOpRKhqrB31usDa6G8IYzXB3z+uM9SkoVJIWzMJJrLHWUKCB0OwobW44Tnuy/fZzF3zBxoO8LQQPnSteY81blRIHQFaislA0WTITEJT/htzUyKRQJReBWNoFZluqaeSoVRkScQAtMIEZoK83vPAXEkUciT2mP2WBXfQyPQ0xzTNSeWxwaqqqTiCBuDoSvQc646S5zMVbD3V+J2kaXA3F0xc6Cu62k/+zqlxFQVu6omYpfJbWPwCDmAyEgkLT4wjRBT+cXW62BlD5jEqGTghUYx5BLbTIEiP/YfdDLQKKtzRtd75vZR/2YxsRmXSfrLsRh2HYkH+/y+oK76A5e2h2/I8o6e9APfDXMs7CVWGsWJboS8opbik5djnfUGkD/zGJYsvntG17tkhg9+YsTMzTHSq8pMaHV36jM9LiJAWkz4KEKE13oDCqodYyRxlDef5f0Psx5kfYb1adbHTv8a2QZ94UQQ8va/QfqY8fEsKfyrYwJDzF/LKIj/rV4WPoHmjVGqL42QUezaSuI0RmjDQ1XkneGxjynNE6VhPH/8uwgLjx0toODkOFM6hqKVJ4FFv8h8gfKHkquXlRA25HVbi0nBPoQM+6KtGDHK4whA+69PDrA+zXmP0wz8Z1heyRzB0/0/xGyx6/URPJ0eYIosQxJHUXTyTILnUVQ+iQxhWHtFccauoB6USqWjVrBMIY0QIQHC6f4WZEwixA3Qmw9AikU1Kgx6MRIbw8EzB/DQ2z/AR/mP0Agef/ND/PSV9zAWH0EhlmXSe9QosUQluiSyZJNE28Wtq4oIG/JuiXBnBRv7EDIWM0hkSeQwYExYiBuiAoe0Q2U6yOgEzbwF/xg6gm1v3I39p/tmfO3+XBabjhzGvceOkbAMVZdloQk7YyhYY0aBBZqymHNPRwFrlkYSgU3sKE8qyQvRhxAy3mK0/eeJe5Dlz2RIXpb5wAyVl0EL/WOSZt7GkuK+dpKZxKLYp7Bx8Y34QsdnsbJ1GTqcpLnOcGkM/fkBvDjUjz+f6scLp4fglVKcEk4xedvG0gqbxXFbWOJMfse5LXUMf/1aO5amIsl9b5a3482Vg4mldxDB3PCLJ36Clxh1R6m6rJAnyiOBGa/NEJglgVnWObQi7yXosWzGTtv82bNTn9yn2cfzWjk6TEK7KdY+geB1VMkn0PZaWCcCEmPYdnUXvr0qiQhQWR9jTFhsOQozFlx/6f1YlLyJJDlGgTmm9HMkcQwJFIJS5H6Xx9mLk5xN1dCsnACUpR4cS6sSIx+jqSpwuyCTz+SXxS4wWZuHy22pS9y+chGiIk9Q+S5DZSjHkPwEIsKty/+A7pZV7BvGWOLIk8C8qePsZMfY8XYYLe2APIXy2izTUpW8s2RruZfjaZKorEKlaCGStcfiktClKQ+/ubEHUUG+x1BpVx8YHh6W+eHIFpY/+f4D2HtqN825laXN1Dn6PiG0QCJd5ZhlHuNdvk+op2WeJUbzbWGyp5XmnIRbajM1ZJsmbLG+pq0b+264Ch0xG1FAxr+dnZ0ryttWzcFHESFuW/ZjbL18Jy6KLw+UF2ex4QamO27wWn1fODsXIipUSsw4UKExZ1FlEd+84hIcWn9NZOQJqL6d47arN6IMJtX4sHASj3/wNHafeolj5JYqH6gmTFv5S94sP5gwwmp2f3SgOo/l+q5e/GjFaqy9aDGiRK36/HurwdDQ0H1keQeagPfzH+OXH+zHC8Nv4b38kElAjL85Zcax/m1a/kIkMWNG63bViZXJy/H95WuxtmspmoGJ3lo6h0BRIQPKy2F9VWimODzyBg4Pv2nqYTfHft8Z9v/8VJb0BzvtJK5KXobL4otxbepKXE8hdDgtaBYmUp9gsvdEZOnWHnyCatw50edSJu2ik0QZmazDJxDsJXmbJzowaUqfWZo74SdSFjRouvJuyKRf9ZiUQI5O0vJOBBY4GAu2CxeTHZ9yUkkiTtR9wwsZ8uzTfSZq2jRFEJUPyRvcWECQfB8FtGa686ad1pREg+d5myWMY4FAnlWeeSbnzjhRRiX2BkrsxTxGQN76qfxeNerKNM53EuslT1B3qna+ktgIeYK6l3bID8gPiZPFPIE8SyPkCRpaGyM/JBFqPnRx5BkaJU8w69mW4CXtOfeFDxlhsNo52++qhjJdJX6ReUQhca586aNPhqqNqq4aoc73iRr5N7vjQg0wwZfQt4f5se5IJkyZlJXPgm67UIgMzFV83SO1ny2ZLSIhsIzzrcgoiSsjUgLLkJUPfIg72NwoL/YgQghp/I25/yn4ySDZbj6kBJtVYSUognH6Pnbw98qKqajUNhGaTmA1JNMjr9sGb4yW/zkMUWhvrVLLyYxgPaP55zCkLcvzmklYLf4PvHCv85rDvMgAAAAASUVORK5CYII=';
 
 interface AccountRecord {
   id: string;
@@ -2225,59 +2223,41 @@ struct Index {
     return source.length > 0 ? source.substring(0, Math.min(2, source.length)).toUpperCase() : 'M';
   }
 
-  private serviceBadge(account: MfaAccount): ServiceBadge | undefined {
-    const source = `${account.issuer} ${account.name}`.toLowerCase();
-    if (source.includes('google') || source.includes('gmail') || source.includes('谷歌')) {
-      return { label: 'G', foreground: '#4285F4', background: '#E8F0FE' };
+  private extraBadge(brand: string, account: MfaAccount): ServiceBadge {
+    switch (brand) {
+      case 'apple': return { label: 'A', foreground: '#111111', background: '#F4F4F5' };
+      case 'aws': return { label: 'aws', foreground: '#FF9900', background: '#232F3E' };
+      case 'cloudflare': return { label: 'CF', foreground: '#F48120', background: '#FFF2E6' };
+      case 'facebook': return { label: 'f', foreground: '#FFFFFF', background: '#1877F2' };
+      default: return { label: this.accountInitials(account), foreground: '#FFFFFF',
+        background: labelColor(account.color, this.colors().primarySoft) };
     }
-    if (source.includes('microsoft') || source.includes('outlook') || source.includes('office 365') ||
-      source.includes('azure') || source.includes('微软')) {
-      return { label: '⊞', foreground: '#737373', background: '#F3F4F6' };
-    }
-    if (source.includes('apple') || source.includes('icloud') || source.includes('苹果')) {
-      return { label: 'A', foreground: '#111111', background: '#F4F4F5' };
-    }
-    if (source.includes('github')) {
-      return { label: 'GH', foreground: '#FFFFFF', background: '#24292F' };
-    }
-    if (source.includes('amazon') || source.includes('aws')) {
-      return { label: 'aws', foreground: '#FF9900', background: '#232F3E' };
-    }
-    if (source.includes('cloudflare')) {
-      return { label: 'CF', foreground: '#F48120', background: '#FFF2E6' };
-    }
-    if (source.includes('facebook')) {
-      return { label: 'f', foreground: '#FFFFFF', background: '#1877F2' };
-    }
-    if (source.includes('twitter') || source.includes('x.com')) {
-      return { label: 'X', foreground: '#FFFFFF', background: '#111111' };
-    }
-    return undefined;
   }
 
-  private isGoogleAccount(account: MfaAccount): boolean {
-    const source = `${account.issuer} ${account.name}`.toLowerCase();
-    return source.includes('google') || source.includes('gmail') || source.includes('谷歌');
+  @Builder
+  private accountAvatar(image: Resource | undefined, badge: ServiceBadge) {
+    Stack() {
+      if (image !== undefined) {
+        Image(image)
+          .width(28)
+          .height(28)
+          .objectFit(ImageFit.Contain);
+      } else {
+        Text(badge.label)
+          .fontSize(badge.label.length > 2 ? 10 : badge.label.length > 1 ? 12 : 18)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(badge.foreground);
+      }
+    }
+    .width(44)
+    .height(44)
+    .borderRadius(image !== undefined ? 10 : 22)
+    .backgroundColor(image !== undefined ? '#FFFFFF' : badge.background);
   }
 
-  private accountIconText(account: MfaAccount): string {
-    const badge = this.serviceBadge(account);
-    return badge === undefined ? this.accountInitials(account) : badge.label;
-  }
-
-  private accountIconForeground(account: MfaAccount): string {
-    const badge = this.serviceBadge(account);
-    return badge === undefined ? '#FFFFFF' : badge.foreground;
-  }
-
-  private accountIconBackground(account: MfaAccount): string {
-    const badge = this.serviceBadge(account);
-    return badge === undefined ? labelColor(account.color, this.colors().primarySoft) : badge.background;
-  }
-
-  private accountIconFontSize(account: MfaAccount): number {
-    const length = this.accountIconText(account).length;
-    return length > 2 ? 10 : length > 1 ? 12 : 18;
+  @Builder
+  private serviceAvatar(brand: string, account: MfaAccount) {
+    this.accountAvatar(brandImage(brand), this.extraBadge(brand, account))
   }
 
   private accountPresentationKey(account: MfaAccount): string {
@@ -2510,23 +2490,7 @@ struct Index {
   private accountRow(account: MfaAccount) {
     Stack() {
       Row({ space: 12 }) {
-        Stack() {
-          Circle({ width: 44, height: 44 })
-            .fill(this.accountIconBackground(account));
-          Text(this.accountIconText(account))
-            .fontSize(this.accountIconFontSize(account))
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.accountIconForeground(account));
-          if (this.isGoogleAccount(account)) {
-            Image(GOOGLE_ICON_DATA_URI)
-              .width(44)
-              .height(44)
-              .objectFit(ImageFit.Contain)
-              .accessibilityText('Google');
-          }
-        }
-        .width(44)
-        .height(44);
+        this.serviceAvatar(serviceBrand(account.issuer), account)
 
         Column({ space: 2 }) {
           Text(account.issuer)

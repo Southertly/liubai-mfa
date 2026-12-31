@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -118,6 +119,7 @@ export function PrivacyConsentGate({ children }: { children: React.ReactNode }) 
                 《留白 MFA 隐私政策》
               </Text>
               。本应用主要在您的设备本地处理 MFA 账户与验证码数据，未同意前不会进入主功能。
+              {Platform.OS === "android" && "手动检查和下载更新时会连接 GitHub，网络服务方可获取 IP 地址。安装新版需由你在系统中确认。更新过程不会上传账户、密钥或验证码。"}
             </Text>
             <Text style={[styles.notice, { color: colors.mutedForeground }]}>
               如您不同意隐私政策，将无法继续使用留白 MFA。
